@@ -176,6 +176,83 @@ tbody tr:nth-child(even) {
     background: var(--sage);
 }
 
+.form-field {
+    display: grid;
+    gap: 0.35rem;
+    margin: 1rem 0;
+}
+
+.form-field label {
+    color: var(--forest-dark);
+    font-weight: 700;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    color: var(--ink);
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: 3px solid rgba(32, 78, 59, 0.2);
+    border-color: var(--forest);
+}
+
+.form-field [aria-invalid="true"] {
+    border-color: #a7332c;
+}
+
+.field-error,
+.optional {
+    color: #a7332c;
+    font-size: 0.9rem;
+}
+
+.optional {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.field-hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+button[type="submit"] {
+    padding: 0.7rem 1rem;
+    color: var(--white);
+    background: var(--forest);
+    border: 0;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover,
+button[type="submit"]:focus-visible {
+    background: var(--forest-dark);
+}
+
+.form-feedback {
+    min-height: 1.7em;
+    margin: 1rem 0 0;
+    color: var(--forest-dark);
+    font-weight: 700;
+}
+
+.form-feedback.is-error {
+    color: #a7332c;
+}
+
 footer {
     padding: 2rem 1.5rem;
     background: var(--forest-dark);

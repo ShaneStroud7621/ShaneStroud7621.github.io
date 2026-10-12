@@ -15,6 +15,7 @@
                 <li><a href="#about">About the Guide</a></li>
                 <li><a href="#checklist">Packing Checklist</a></li>
                 <li><a href="#trails">Trail Options</a></li>
+                <li><a href="#plan">Plan a Hike</a></li>
                 <li><a href="#safety">Trail Safety</a></li>
             </ul>
         </nav>
@@ -79,6 +80,50 @@
             </table>
         </section>
 
+        <section id="plan">
+            <h2>Plan a Hike</h2>
+            <p>Share a few details about your next outing to build a simple hike request.</p>
+            <form id="hike-form" novalidate>
+                <div class="form-field">
+                    <label for="hiker-name">Your name</label>
+                    <input id="hiker-name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+                    <span class="field-error" id="name-error"></span>
+                </div>
+                <div class="form-field">
+                    <label for="hiker-email">Email address</label>
+                    <input id="hiker-email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+                    <span class="field-error" id="email-error"></span>
+                </div>
+                <div class="form-field">
+                    <label for="hike-date">Planned hike date</label>
+                    <input id="hike-date" name="date" type="date" required aria-describedby="date-error">
+                    <span class="field-error" id="date-error"></span>
+                </div>
+                <div class="form-field">
+                    <label for="hike-distance">Expected distance (miles)</label>
+                    <input id="hike-distance" name="distance" type="number" min="0.1" max="20" step="0.1" required aria-describedby="distance-error">
+                    <span class="field-error" id="distance-error"></span>
+                </div>
+                <div class="form-field">
+                    <label for="hike-difficulty">Trail difficulty</label>
+                    <select id="hike-difficulty" name="difficulty" required aria-describedby="difficulty-error">
+                        <option value="">Choose a difficulty</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Challenging">Challenging</option>
+                    </select>
+                    <span class="field-error" id="difficulty-error"></span>
+                </div>
+                <div class="form-field">
+                    <label for="hike-notes">Notes or preferences <span class="optional">(optional)</span></label>
+                    <textarea id="hike-notes" name="notes" rows="4" maxlength="300" aria-describedby="notes-hint"></textarea>
+                    <span class="field-hint" id="notes-hint">Up to 300 characters.</span>
+                </div>
+                <button type="submit">Build hike request</button>
+                <p id="form-feedback" class="form-feedback" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
         <article id="safety">
             <h2>Trail Safety</h2>
             <p>Stay on marked paths, watch the weather, and turn around when conditions no longer feel comfortable. Cell service can be unreliable, so a downloaded map is useful even on familiar routes.</p>
@@ -87,8 +132,107 @@
     </main>
 
     <footer>
-        <p>Created for Application Development II Homework 4.</p>
+        <p>Created for Application Development II Homework 7.</p>
         <p>Explore thoughtfully and leave no trace.</p>
     </footer>
+    <script>
+        const hikeForm = document.querySelector("#hike-form");
+        const formFeedback = document.querySelector("#form-feedback");
+        const hikeFields = {
+            name: hikeForm.elements.name,
+            email: hikeForm.elements.email,
+            date: hikeForm.elements.date,
+            distance: hikeForm.elements.distance,
+            difficulty: hikeForm.elements.difficulty,
+            notes: hikeForm.elements.notes
+        };
+        let hasSubmitted = false;
+
+        function getFieldErrors() {
+            const errors = {};
+            const name = hikeFields.name.value.trim();
+            const email = hikeFields.email.value.trim();
+            const date = hikeFields.date.value;
+            const distance = Number(hikeFields.distance.value);
+            const difficulty = hikeFields.difficulty.value;
+            const today = new Date();
+            const todayValue = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
+            if (!name) errors.name = "Enter your name.";
+            if (!email) {
+                errors.email = "Enter your email address.";
+            } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                errors.email = "Enter a valid email address.";
+            }
+            if (!date) {
+                errors.date = "Choose a hike date.";
+            } else if (date < todayValue) {
+                errors.date = "Choose today or a future date.";
+            }
+            if (!hikeFields.distance.value) {
+                errors.distance = "Enter an expected distance.";
+            } else if (!Number.isFinite(distance) || distance < 0.1 || distance > 20) {
+                errors.distance = "Distance must be between 0.1 and 20 miles.";
+            } else if (difficulty === "Challenging" && distance < 4.5) {
+                errors.distance = "A challenging hike should be at least 4.5 miles.";
+            }
+            if (!difficulty) errors.difficulty = "Choose a trail difficulty.";
+
+            return errors;
+        }
+
+        function showFieldErrors(errors) {
+            for (const [name, field] of Object.entries(hikeFields)) {
+                const errorElement = document.querySelector(`#${name}-error`);
+                if (!errorElement) continue;
+                errorElement.textContent = errors[name] || "";
+                field.setAttribute("aria-invalid", String(Boolean(errors[name])));
+            }
+        }
+
+        hikeForm.addEventListener("input", () => {
+            if (hasSubmitted) {
+                const errors = getFieldErrors();
+                showFieldErrors(errors);
+                formFeedback.textContent = Object.keys(errors).length ? "Please correct the highlighted fields." : "All fields look good. Submit to build your request.";
+                formFeedback.classList.toggle("is-error", Object.keys(errors).length > 0);
+            }
+        });
+
+        hikeForm.addEventListener("change", () => {
+            if (hasSubmitted) {
+                const errors = getFieldErrors();
+                showFieldErrors(errors);
+                formFeedback.textContent = Object.keys(errors).length ? "Please correct the highlighted fields." : "All fields look good. Submit to build your request.";
+                formFeedback.classList.toggle("is-error", Object.keys(errors).length > 0);
+            }
+        });
+
+        hikeForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            hasSubmitted = true;
+            const errors = getFieldErrors();
+            showFieldErrors(errors);
+
+            if (Object.keys(errors).length) {
+                formFeedback.textContent = "Please correct the highlighted fields before submitting.";
+                formFeedback.classList.add("is-error");
+                hikeForm.querySelector("[aria-invalid='true']").focus();
+                return;
+            }
+
+            const hikeRequest = {
+                name: hikeFields.name.value.trim(),
+                email: hikeFields.email.value.trim(),
+                date: hikeFields.date.value,
+                distanceMiles: Number(hikeFields.distance.value),
+                difficulty: hikeFields.difficulty.value,
+                notes: hikeFields.notes.value.trim()
+            };
+            console.log("Hike request:", hikeRequest);
+            formFeedback.textContent = `Thanks, ${hikeRequest.name}. Your hike request is ready.`;
+            formFeedback.classList.remove("is-error");
+        });
+    </script>
 </body>
 </html>
